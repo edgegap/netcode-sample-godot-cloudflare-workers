@@ -62,7 +62,17 @@ Requirements: Godot 4.7 with its export templates, Docker, Node.js 22.19 or newe
 
 ### 1. Server build on Edgegap
 
-Open `godot/` in Godot. In the **Edgegap** dock, paste your API token, then use **Export server**, **Containerize** (image tag: a UTC timestamp such as `20261218-1907`) and **Upload**. The same build from the command line:
+With `EDGEGAP_API_TOKEN` set (dashboard → User Settings → Tokens), one script does the whole step:
+- it exports the server and builds the image;
+- it pushes with short-lived registry credentials and deletes them afterwards;
+- it creates the app and version, reusing what already exists;
+- it pins the version in `worker/wrangler.jsonc`.
+
+```bash
+GODOT=/path/to/godot python scripts/edgegap-setup.py --build
+```
+
+Or by hand: open `godot/` in Godot. In the **Edgegap** dock, paste your API token, then use **Export server**, **Containerize** (image tag: a UTC timestamp such as `20261218-1907`) and **Upload**. The same build from the command line:
 
 ```bash
 cd godot

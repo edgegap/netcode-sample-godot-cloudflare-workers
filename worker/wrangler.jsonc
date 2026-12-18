@@ -1,0 +1,23 @@
+{
+  // Cloudflare runs the lobby (queue, match making, results); Edgegap runs the match.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ember-rush-lobby",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "durable_objects": {
+    "bindings": [{ "name": "LOBBY", "class_name": "Lobby" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Lobby"] }],
+  "vars": {
+    // Edgegap application and the app version every match deploys (a pinned build tag).
+    "EDGEGAP_APP": "ember-rush",
+    "EDGEGAP_VERSION": "20261218-1907",
+    "EDGEGAP_API_URL": "https://api.edgegap.com",
+    // A match starts at MAX players, or at MIN players once the oldest ticket waited FILL_WAIT_SECONDS.
+    "MATCH_MIN_PLAYERS": "2",
+    "MATCH_MAX_PLAYERS": "4",
+    "FILL_WAIT_SECONDS": "10"
+  }
+  // Secret, never in this file: EDGEGAP_API_TOKEN (wrangler secret put EDGEGAP_API_TOKEN).
+}

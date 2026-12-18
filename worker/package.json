@@ -1,0 +1,17 @@
+{
+  "name": "ember-rush-lobby",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc"
+  },
+  "license": "MIT",
+  "description": "Cloudflare Workers + Durable Objects lobby that starts Edgegap match servers",
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.176.0"
+  },
+  "private": true
+}

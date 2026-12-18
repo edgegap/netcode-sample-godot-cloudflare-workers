@@ -31,6 +31,23 @@ sequenceDiagram
 
 2 to 4 players grab embers in a 60-second round; the most embers wins. It's server-authoritative: clients send their move direction, and the server simulates, sends snapshots at 20 Hz, decides the results and reports them to the lobby. The game draws everything with `_draw()`, so the project has no art assets.
 
+## Same setup for Unity, Unreal, Defold and any other engine
+
+Godot is just the example here. The Cloudflare side (`worker/`) and the Edgegap deploy flow know nothing about the engine. The lobby queues players, deploys an app version, waits for the webhook and hands out `ip:port` and a join token. Any game server that runs in a Linux container plugs into it.
+
+Per engine, only two pieces change:
+
+| | What it does | Unity | Unreal Engine | Defold | Any other (custom C++/Rust/Go, Node.js...) |
+|---|---|---|---|---|---|
+| **Match server** in the container | Reads `JOIN_TOKENS`, admits only peers with a matching token, posts results to `RESULTS_URL` with `RESULTS_TOKEN`, stops itself through `ARBITRIUM_DELETE_URL` | Linux Dedicated Server build ([Edgegap Unity plugin](https://github.com/edgegap/buildtool-unity-plugin)) | Linux server target ([Edgegap Unreal SDK](https://github.com/edgegap/sdk-unreal-engine)) | Headless Linux bundle (`dmengine_headless`) or the game's own server | Any Linux binary or script in a Docker image |
+| **Client** lobby call | `POST /api/queue`, poll `GET /api/tickets/:id`, then connect to `server.ip:server.port` and send the join token first | `UnityWebRequest` | `FHttpModule` | `http.request` | Any HTTP client |
+
+Transport is the game's choice:
+- **Native clients** keep UDP: an app version port with protocol `UDP`, like this sample's ENet.
+- **Browser clients** use WebSocket: a `WS` port with TLS Upgrade on, and the client connects to `wss://<server.host>:<server.port>`. The lobby already returns the deployment's `host` (FQDN) next to its IP.
+
+Nothing in `worker/` changes either way. Set `EDGEGAP_APP` and `EDGEGAP_VERSION` in `wrangler.jsonc` to your app.
+
 ## What's in the repo
 
 | Path | What it is |
